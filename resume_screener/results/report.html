@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Resume Screener — Linear Algebra Project</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Sora:wght@300;500;700&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#0f172a;color:#e2e8f0;font-family:'Sora',sans-serif;min-height:100vh;padding:32px 24px}
+  h1{font-size:1.8rem;font-weight:700;letter-spacing:-0.02em;
+      background:linear-gradient(90deg,#a78bfa,#38bdf8);
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  h2{font-size:1rem;font-weight:600;color:#94a3b8;text-transform:uppercase;letter-spacing:.12em;margin-bottom:14px}
+  .subtitle{font-size:.85rem;color:#64748b;font-family:'IBM Plex Mono',monospace;margin-top:4px}
+  .header{display:flex;justify-content:space-between;align-items:flex-end;
+           border-bottom:1px solid #1e293b;padding-bottom:20px;margin-bottom:28px}
+  .badge{background:#1e293b;border:1px solid #334155;border-radius:6px;
+          padding:6px 14px;font-size:.75rem;font-family:'IBM Plex Mono',monospace;color:#94a3b8}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:28px}
+  .card{background:#1e293b;border:1px solid #334155;border-radius:10px;padding:16px}
+  .card-val{font-size:1.6rem;font-weight:700;font-family:'IBM Plex Mono',monospace;
+             background:linear-gradient(135deg,#a78bfa,#38bdf8);
+             -webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  .card-label{font-size:.72rem;color:#64748b;margin-top:4px;text-transform:uppercase;letter-spacing:.08em}
+  .section{background:#1e293b;border:1px solid #334155;border-radius:12px;
+            padding:22px;margin-bottom:22px}
+  table{width:100%;border-collapse:collapse;font-size:.82rem}
+  thead th{text-align:left;padding:8px 10px;color:#64748b;
+            font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;
+            border-bottom:1px solid #334155}
+  .resume-row{opacity:0;animation:fadeUp .4s ease forwards;animation-delay:var(--delay)}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  td{padding:9px 10px;border-bottom:1px solid #0f172a;vertical-align:middle}
+  .rank-cell{font-family:'IBM Plex Mono',monospace;color:#64748b;font-size:.75rem}
+  .name-cell{font-weight:600;color:#e2e8f0}
+  .bar-wrap{background:#0f172a;border-radius:4px;overflow:hidden;height:20px;min-width:160px}
+  .bar-fill{height:100%;border-radius:4px;display:flex;align-items:center;
+             transition:width .6s ease;min-width:32px}
+  .bar-label{font-size:.72rem;font-family:'IBM Plex Mono',monospace;
+              color:#0f172a;font-weight:600;padding-left:6px;white-space:nowrap}
+  .score-num{font-family:'IBM Plex Mono',monospace;font-size:.78rem;color:#94a3b8;text-align:right}
+  .bold{color:#a78bfa!important;font-weight:600}
+  .kw-cell{font-size:.72rem;max-width:160px;line-height:1.5}
+  .green{color:#6ee7b7}.red{color:#fca5a5}
+  .charts{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:22px}
+  @media(max-width:768px){.charts{grid-template-columns:1fr}}
+  .chart-box{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:18px}
+  svg text{font-family:'IBM Plex Mono',monospace}
+  .la-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:22px}
+  .la-card{background:#0f172a;border:1px solid #1e3a5f;border-radius:10px;padding:16px}
+  .la-title{font-size:.78rem;font-weight:600;color:#38bdf8;margin-bottom:8px}
+  .la-formula{font-family:'IBM Plex Mono',monospace;font-size:.73rem;color:#a78bfa;
+               background:#1e293b;border-radius:6px;padding:8px;margin-bottom:8px}
+  .la-desc{font-size:.75rem;color:#64748b;line-height:1.55}
+  .winner-banner{background:linear-gradient(135deg,#065f46,#1e3a5f);
+                  border:1px solid #059669;border-radius:12px;padding:20px;margin-bottom:22px;
+                  display:flex;justify-content:space-between;align-items:center}
+  .winner-name{font-size:1.4rem;font-weight:700;color:#6ee7b7}
+  .winner-score{font-size:2rem;font-weight:700;font-family:'IBM Plex Mono',monospace;color:#34d399}
+  .footer{text-align:center;font-size:.72rem;color:#334155;margin-top:32px;
+           font-family:'IBM Plex Mono',monospace}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>Resume Screener</h1>
+    <div class="subtitle">Linear Algebra Final Project · CSE · 20260407_080401</div>
+  </div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <div class="badge">Vocab: 311 terms</div>
+    <div class="badge">SVD k=20</div>
+    <div class="badge">Resumes: 5</div>
+  </div>
+</div>
+
+<div class="winner-banner">
+  <div>
+    <div style="font-size:.72rem;color:#6ee7b7;text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px">🏆 Top Candidate</div>
+    <div class="winner-name">Alice Chen</div>
+    <div style="font-size:.8rem;color:#94a3b8;margin-top:6px">Matched: algebra, algorithms, analyst, cleaning, data, database, datasets</div>
+  </div>
+  <div class="winner-score">65.35%</div>
+</div>
+
+<div class="cards">
+  <div class="card">
+    <div class="card-val">311</div>
+    <div class="card-label">Vocabulary (TF-IDF dimensions)</div>
+  </div>
+  <div class="card">
+    <div class="card-val">20</div>
+    <div class="card-label">LSA latent components</div>
+  </div>
+  <div class="card">
+    <div class="card-val">42.3%</div>
+    <div class="card-label">Variance — top singular vector</div>
+  </div>
+  <div class="card">
+    <div class="card-val">5</div>
+    <div class="card-label">SVD components for 90% variance</div>
+  </div>
+  <div class="card">
+    <div class="card-val">60.1%</div>
+    <div class="card-label">PCA 2-D explained variance</div>
+  </div>
+</div>
+
+<h2>Linear Algebra Concepts Applied</h2>
+<div class="la-grid">
+  <div class="la-card">
+    <div class="la-title">① TF-IDF Vectorization</div>
+    <div class="la-formula">TF-IDF(t,d) = TF(t,d) × log(N/df(t))</div>
+    <div class="la-desc">Each resume becomes a vector in ℝ<sup>311</sup>. The corpus forms an n×V matrix A where every row is a unit-normalised document vector.</div>
+  </div>
+  <div class="la-card">
+    <div class="la-title">② Cosine Similarity</div>
+    <div class="la-formula">cos(θ) = (u·v) / (‖u‖ ‖v‖)</div>
+    <div class="la-desc">Measures the angle between a resume vector and the job-description vector. Identical direction → score 1; orthogonal → score 0.</div>
+  </div>
+  <div class="la-card">
+    <div class="la-title">③ Truncated SVD / LSA</div>
+    <div class="la-formula">A ≈ Uₖ Σₖ Vₖᵀ  (rank-k)</div>
+    <div class="la-desc">Best rank-k approximation (Eckart-Young). Projects documents into a 20-dimensional latent semantic space, capturing hidden topic structure.</div>
+  </div>
+  <div class="la-card">
+    <div class="la-title">④ PCA (Eigendecomposition)</div>
+    <div class="la-formula">C = QΛQᵀ  →  X_2D = X̃Q[:,0:2]</div>
+    <div class="la-desc">Covariance matrix eigendecomposition of LSA embeddings. Top-2 eigenvectors define the 2-D plane of maximum variance shown in the scatter plot.</div>
+  </div>
+  <div class="la-card">
+    <div class="la-title">⑤ L2 Euclidean Distance</div>
+    <div class="la-formula">d(u,v) = ‖u−v‖₂</div>
+    <div class="la-desc">Measures absolute distance in LSA space. Converted to a similarity score via 1/(1+d), complementing the angular cosine measure.</div>
+  </div>
+  <div class="la-card">
+    <div class="la-title">⑥ Matrix Operations</div>
+    <div class="la-formula">X_k = Uₖ × diag(Σₖ)</div>
+    <div class="la-desc">Document embeddings computed via matrix-vector product. Scoring is a weighted dot product: w·[cos_raw, cos_lsa, l2] → final rank.</div>
+  </div>
+</div>
+
+<div class="charts">
+  <div class="chart-box">
+    <h2>PCA — 2-D Document Space</h2>
+    <svg width="100%" viewBox="0 0 460 320" xmlns="http://www.w3.org/2000/svg">
+      <line x1="40" y1="280" x2="420" y2="280" stroke="#334155" stroke-width="1"/>
+      <line x1="40" y1="40" x2="40" y2="280" stroke="#334155" stroke-width="1"/>
+      <text x="230" y="312" text-anchor="middle" font-size="10" fill="#475569">PC 1 (33.1%)</text>
+      <text x="12" y="160" text-anchor="middle" font-size="10" fill="#475569" transform="rotate(-90,12,160)">PC 2 (27.0%)</text>
+      <circle cx="59.8" cy="207.6" r="9" fill="#a78bfa" opacity="0.9"/><text x="70.8" y="211.6" font-size="10" fill="#94a3b8">Alice</text><circle cx="83.2" cy="234.1" r="9" fill="#818cf8" opacity="0.9"/><text x="94.2" y="238.1" font-size="10" fill="#94a3b8">Priya</text><circle cx="46.8" cy="271.3" r="9" fill="#38bdf8" opacity="0.9"/><text x="57.8" y="275.3" font-size="10" fill="#94a3b8">Neha</text><circle cx="210.1" cy="40.0" r="9" fill="#fb923c" opacity="0.9"/><text x="221.1" y="44.0" font-size="10" fill="#94a3b8">James</text><circle cx="420.0" cy="280.0" r="9" fill="#f87171" opacity="0.9"/><text x="431.0" y="284.0" font-size="10" fill="#94a3b8">Bob</text><circle cx="40.0" cy="218.3" r="11" fill="#f59e0b" stroke="#fff" stroke-width="2"/><text x="53.0" y="222.3" font-size="11" fill="#f59e0b" font-weight="bold">JD</text>
+    </svg>
+    <div style="font-size:.7rem;color:#475569;margin-top:8px">🟡 JD = Job Description anchor point</div>
+  </div>
+
+  <div class="chart-box">
+    <h2>Top-5 Singular Values (SVD)</h2>
+    <svg width="100%" viewBox="0 0 240 130" xmlns="http://www.w3.org/2000/svg">
+      <rect x="30" y="20" width="28" height="80" rx="3" fill="#818cf8" opacity="0.8"/><text x="44" y="115" text-anchor="middle" font-size="9" fill="#94a3b8">σ1</text><text x="44" y="15" text-anchor="middle" font-size="8" fill="#e2e8f0">1.529</text><rect x="68" y="48" width="28" height="52" rx="3" fill="#818cf8" opacity="0.8"/><text x="82" y="115" text-anchor="middle" font-size="9" fill="#94a3b8">σ2</text><text x="82" y="43" text-anchor="middle" font-size="8" fill="#e2e8f0">0.9945</text><rect x="106" y="51" width="28" height="49" rx="3" fill="#818cf8" opacity="0.8"/><text x="120" y="115" text-anchor="middle" font-size="9" fill="#94a3b8">σ3</text><text x="120" y="46" text-anchor="middle" font-size="8" fill="#e2e8f0">0.9478</text><rect x="144" y="57" width="28" height="43" rx="3" fill="#818cf8" opacity="0.8"/><text x="158" y="115" text-anchor="middle" font-size="9" fill="#94a3b8">σ4</text><text x="158" y="52" text-anchor="middle" font-size="8" fill="#e2e8f0">0.8369</text><rect x="182" y="60" width="28" height="40" rx="3" fill="#818cf8" opacity="0.8"/><text x="196" y="115" text-anchor="middle" font-size="9" fill="#94a3b8">σ5</text><text x="196" y="55" text-anchor="middle" font-size="8" fill="#e2e8f0">0.7723</text>
+      <line x1="20" y1="100" x2="230" y2="100" stroke="#334155" stroke-width="1"/>
+    </svg>
+    <div style="font-size:.7rem;color:#475569;margin-top:4px">
+      σ₁ captures 42.3% of total variance.
+      5 components → 90%.
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h2>Candidate Rankings</h2>
+  <div style="overflow-x:auto">
+  <table>
+    <thead>
+      <tr>
+        <th>Rank</th><th>Candidate</th><th style="min-width:180px">Score Bar</th>
+        <th>Cos(TF-IDF)</th><th>Cos(LSA)</th><th>L2 Score</th><th>Final</th>
+        <th>Keywords ✓</th><th>Keywords ✗</th>
+      </tr>
+    </thead>
+    <tbody>
+        <tr class="resume-row" style="--delay:0.0s">
+          <td class="rank-cell">#1</td>
+          <td class="name-cell">Alice Chen</td>
+          <td>
+            <div class="bar-wrap">
+              <div class="bar-fill" style="width:65.35%;background:#a78bfa">
+                <span class="bar-label">65.35%</span>
+              </div>
+            </div>
+          </td>
+          <td class="score-num">0.4808</td>
+          <td class="score-num">0.8117</td>
+          <td class="score-num">0.6396</td>
+          <td class="score-num bold">0.6535</td>
+          <td class="kw-cell green">algebra, algorithms, analyst, cleaning, data, database</td>
+          <td class="kw-cell red">analytical, analyze, build, concepts, generate, hiring</td>
+        </tr>
+        <tr class="resume-row" style="--delay:0.12s">
+          <td class="rank-cell">#2</td>
+          <td class="name-cell">Priya Sharma</td>
+          <td>
+            <div class="bar-wrap">
+              <div class="bar-fill" style="width:38.98%;background:#818cf8">
+                <span class="bar-label">38.98%</span>
+              </div>
+            </div>
+          </td>
+          <td class="score-num">0.3938</td>
+          <td class="score-num">0.3574</td>
+          <td class="score-num">0.4763</td>
+          <td class="score-num bold">0.3898</td>
+          <td class="kw-cell green">algebra, algorithms, analyst, cleaning, data, database</td>
+          <td class="kw-cell red">analytical, analyze, build, concepts, generate, hiring</td>
+        </tr>
+        <tr class="resume-row" style="--delay:0.24s">
+          <td class="rank-cell">#3</td>
+          <td class="name-cell">Neha Krishnan</td>
+          <td>
+            <div class="bar-wrap">
+              <div class="bar-fill" style="width:31.92%;background:#38bdf8">
+                <span class="bar-label">31.92%</span>
+              </div>
+            </div>
+          </td>
+          <td class="score-num">0.3039</td>
+          <td class="score-num">0.2855</td>
+          <td class="score-num">0.4609</td>
+          <td class="score-num bold">0.3192</td>
+          <td class="kw-cell green">algebra, analytical, data, database, datasets, experience</td>
+          <td class="kw-cell red">algorithms, analyst, analyze, build, cleaning, concepts</td>
+        </tr>
+        <tr class="resume-row" style="--delay:0.36s">
+          <td class="rank-cell">#4</td>
+          <td class="name-cell">James Obrien</td>
+          <td>
+            <div class="bar-wrap">
+              <div class="bar-fill" style="width:22.15%;background:#fb923c">
+                <span class="bar-label">22.15%</span>
+              </div>
+            </div>
+          </td>
+          <td class="score-num">0.1928</td>
+          <td class="score-num">0.1733</td>
+          <td class="score-num">0.4426</td>
+          <td class="score-num bold">0.2215</td>
+          <td class="kw-cell green">analyst, data, database, experience, learning, pandas</td>
+          <td class="kw-cell red">algebra, algorithms, analytical, analyze, build, cleaning</td>
+        </tr>
+        <tr class="resume-row" style="--delay:0.48s">
+          <td class="rank-cell">#5</td>
+          <td class="name-cell">Bob Martinez</td>
+          <td>
+            <div class="bar-wrap">
+              <div class="bar-fill" style="width:11.97%;background:#f87171">
+                <span class="bar-label">11.97%</span>
+              </div>
+            </div>
+          </td>
+          <td class="score-num">0.0655</td>
+          <td class="score-num">0.0654</td>
+          <td class="score-num">0.4269</td>
+          <td class="score-num bold">0.1197</td>
+          <td class="kw-cell green">algorithms, data, experience, python, skills, sql</td>
+          <td class="kw-cell red">algebra, analyst, analytical, analyze, build, cleaning</td>
+        </tr></tbody>
+  </table>
+  </div>
+</div>
+
+<div class="footer">
+  Generated by resume_screener · Linear Algebra Final Project<br>
+  TF-IDF · Cosine Similarity · SVD/LSA · PCA · L2 Norm · Matrix Operations
+</div>
+
+</body>
+</html>

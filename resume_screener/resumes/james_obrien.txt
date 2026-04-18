@@ -1,0 +1,26 @@
+James O'Brien
+james.obrien@email.com
+
+SUMMARY
+Business Intelligence Analyst with 3 years of experience in SQL reporting and Excel dashboards. Looking to transition into data science.
+
+SKILLS
+- SQL: Intermediate queries, joins, aggregations
+- Excel: Advanced formulas, pivot tables, VLOOKUP
+- Python: Beginner level, currently learning Pandas
+- Visualization: Excel charts, basic Tableau
+- Reporting: Writing business reports, presenting findings
+
+EXPERIENCE
+BI Analyst – RetailCorp (2021–Present)
+- Created SQL reports to track KPIs and business metrics
+- Built Excel dashboards for sales and inventory analysis
+- Collaborated with teams to identify data needs
+
+Data Entry Specialist – OldCompany (2019–2021)
+- Managed data entry and basic database records
+- Generated weekly reports using Excel
+
+EDUCATION
+B.Com Business Analytics – Regional College, 2019
+Currently enrolled: Python for Data Science (Online Course, Coursera)

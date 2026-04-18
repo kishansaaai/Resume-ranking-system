@@ -1,0 +1,30 @@
+Priya Sharma
+priya.sharma@email.com | GitHub: github.com/priyasharma
+
+PROFILE
+Machine Learning Engineer with 5 years of experience in Python, data science, and predictive modeling. Strong background in linear algebra and statistics applied to real-world ML problems.
+
+TECHNICAL SKILLS
+- Python ecosystem: Pandas, NumPy, Scikit-learn, TensorFlow, Matplotlib, Seaborn
+- SQL: Advanced queries, stored procedures, PostgreSQL, MySQL, database optimization
+- Machine Learning: Supervised and unsupervised learning, neural networks, regression, classification
+- Mathematics: Linear algebra (SVD, PCA, eigendecomposition), statistics, probability
+- Visualization: Tableau, Power BI, Plotly, data storytelling
+
+PROFESSIONAL EXPERIENCE
+ML Engineer – DataDriven AI (2020–Present)
+- Designed and deployed predictive models using machine learning algorithms achieving 92% accuracy
+- Analyzed large datasets (10M+ rows) using Python, Pandas, NumPy, and SQL
+- Performed extensive data cleaning and preprocessing pipelines
+- Built automated reports and data visualizations for stakeholders
+- Applied PCA and SVD for dimensionality reduction on high-dimensional datasets
+
+Data Analyst – Finance Analytics Group (2018–2020)
+- Wrote complex SQL queries for database management and reporting
+- Performed statistical analysis and A/B testing to drive product decisions
+- Created dashboards in Tableau and Power BI for executive reporting
+
+EDUCATION
+M.Sc. Data Science – IIT Madras, 2018
+B.Sc. Mathematics – University of Delhi, 2016
+Thesis: "Singular Value Decomposition Applications in Recommender Systems"

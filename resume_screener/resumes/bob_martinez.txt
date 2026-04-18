@@ -1,0 +1,25 @@
+Bob Martinez
+bob.m@email.com
+
+OBJECTIVE
+Software Engineer seeking backend development opportunities.
+
+SKILLS
+- Languages: Java, C++, JavaScript, some Python
+- Web: React, Node.js, REST APIs
+- Databases: MongoDB, basic SQL queries
+- Tools: Docker, Kubernetes, CI/CD pipelines
+
+EXPERIENCE
+Backend Engineer – WebSolutions Ltd. (2020–Present)
+- Built scalable microservices using Java and Spring Boot
+- Designed REST APIs consumed by mobile and web clients
+- Managed MongoDB databases and optimized queries
+
+Frontend Developer – StartupXYZ (2018–2020)
+- Developed responsive UI components using React and JavaScript
+- Integrated third-party APIs and managed state with Redux
+
+EDUCATION
+B.Sc. Software Engineering – Tech University, 2018
+Coursework: Algorithms, Data Structures, Software Design

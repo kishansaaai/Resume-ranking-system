@@ -1,0 +1,32 @@
+Neha Krishnan
+neha.k@email.com
+
+ABOUT
+Recent M.Sc. graduate in Statistics with hands-on experience in Python-based data analysis and machine learning projects. Strong foundation in linear algebra, probability, and analytical problem solving.
+
+SKILLS
+- Python: Pandas, NumPy, Scikit-learn, SciPy, Matplotlib
+- SQL: PostgreSQL, query optimization, relational database management
+- Machine Learning: Regression, classification trees, k-means clustering, model evaluation
+- Statistics & Math: Linear algebra (matrix operations, eigenvectors, PCA), probability distributions
+- Tools: Jupyter, Git, R, SPSS
+
+PROJECT EXPERIENCE
+Resume Ranking System (Academic Project)
+- Built a TF-IDF and cosine similarity-based resume screener in Python
+- Applied SVD for latent semantic analysis on text data
+
+Predictive Sales Model (Internship – Retail Analytics)
+- Analyzed datasets of 500K+ records using Python and SQL
+- Cleaned and preprocessed messy real-world data
+- Built predictive models using linear regression and random forests
+- Visualized results with Matplotlib and Seaborn
+
+Customer Segmentation (Academic)
+- Applied k-means clustering and PCA for dimensionality reduction
+- Interpreted results through data visualizations
+
+EDUCATION
+M.Sc. Statistics – Anna University, Chennai, 2024
+B.Sc. Mathematics – Loyola College, Chennai, 2022
+GPA: 9.1/10

@@ -1,0 +1,27 @@
+Alice Chen
+alice.chen@email.com | LinkedIn: linkedin.com/in/alicechen
+
+SUMMARY
+Data Analyst with 4 years of experience in Python, SQL, and machine learning. Passionate about turning raw data into actionable insights.
+
+SKILLS
+- Programming: Python, Pandas, NumPy, Scikit-learn, Matplotlib, Seaborn
+- Databases: SQL, PostgreSQL, MySQL, database management
+- Machine Learning: Linear regression, classification, clustering, predictive modeling
+- Statistics: Hypothesis testing, linear algebra, probability, data science
+- Tools: Tableau, Power BI, Jupyter Notebook, Git
+
+EXPERIENCE
+Data Analyst – TechCorp Inc. (2021–Present)
+- Analyzed large datasets using Python and SQL to identify business trends
+- Built predictive models using machine learning algorithms (random forest, XGBoost)
+- Performed data cleaning, preprocessing, and feature engineering
+- Generated reports and data visualizations using Tableau and Matplotlib
+
+Junior Data Scientist – Analytics Co. (2019–2021)
+- Developed ETL pipelines using Python and SQL
+- Applied statistical analysis and linear algebra for dimensionality reduction (PCA, SVD)
+
+EDUCATION
+B.Sc. Computer Science – State University, 2019
+Relevant coursework: Linear Algebra, Statistics, Machine Learning, Database Systems
