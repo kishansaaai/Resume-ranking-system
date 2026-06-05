@@ -13,6 +13,12 @@
 """
 
 import os
+import sys
+
+# Ensure terminal outputs in UTF-8 to prevent Windows cp1252 encoding crashes
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8')
+
 import re
 import json
 import math
@@ -287,15 +293,30 @@ def run_screener(resume_dir: str, jd_text: str, output_dir: str = "results",
     print("=" * 60)
 
     # ── Load resumes ──────────────────────────────────────────
-    resume_files = sorted(Path(resume_dir).glob("*.txt"))
+    resume_files = sorted(list(Path(resume_dir).glob("*.txt")) + list(Path(resume_dir).glob("*.pdf")))
     if not resume_files:
-        print(f"[!] No .txt resumes found in '{resume_dir}'")
+        print(f"[!] No resumes (.txt or .pdf) found in '{resume_dir}'")
         return []
 
     resume_texts = []
     resume_names = []
     for f in resume_files:
-        resume_texts.append(f.read_text(encoding="utf-8"))
+        if f.suffix.lower() == ".pdf":
+            try:
+                import PyPDF2
+                with open(f, "rb") as pdf_file:
+                    reader = PyPDF2.PdfReader(pdf_file)
+                    text = ""
+                    for page in reader.pages:
+                        t = page.extract_text()
+                        if t:
+                            text += t + "\n"
+                resume_texts.append(text)
+            except Exception as e:
+                print(f"[!] Error reading PDF '{f.name}': {e}")
+                resume_texts.append("")
+        else:
+            resume_texts.append(f.read_text(encoding="utf-8"))
         resume_names.append(f.stem.replace("_", " ").title())
     
     print(f"\n[+] Loaded {len(resume_texts)} resumes")

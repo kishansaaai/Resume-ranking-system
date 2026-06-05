@@ -1,0 +1,8 @@
+# Python caching
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Screener output results
+resume_screener/results/screening_results_*.json
+resume_screener/results/report.html

@@ -6,6 +6,12 @@ a self-contained HTML report with charts and LA explanation.
 
 import json
 import os
+import sys
+
+# Ensure terminal outputs in UTF-8 to prevent Windows cp1252 encoding crashes
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8')
+
 import glob
 import math
 from pathlib import Path

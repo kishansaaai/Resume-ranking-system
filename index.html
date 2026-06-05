@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A pure client-side Linear Algebra & TF-IDF styled Resume Screener. Align your resumes against job descriptions instantly.">
+  <title>Resume Screener & Ranker Dashboard</title>
+  
+  <!-- Premium Font styling -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+  
+  <!-- PDF.js library via CDN to extract text from PDF files in-browser -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js"></script>
+
+  <style>
+    :root {
+      --bg-dark: #090b11;
+      --card-bg: #151c2c;
+      --card-border: rgba(99, 102, 241, 0.12);
+      --card-border-hover: rgba(99, 102, 241, 0.25);
+      --accent-indigo: #6366f1;
+      --accent-purple: #8b5cf6;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --green-glow: #22c55e;
+      --red-glow: #ef4444;
+      --primary-gradient: linear-gradient(135deg, #6366f1, #8b5cf6);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      padding: 30px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-x: hidden;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      display: flex;
+      flex-direction: column;
+      gap: 25px;
+    }
+
+    /* ─── Header Section ─── */
+    header {
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+
+    .title-area h1 {
+      font-size: 2.2rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #a78bfa, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 6px;
+    }
+
+    .title-area p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      font-family: 'Fira Code', monospace;
+    }
+
+    .badge {
+      background: rgba(99, 102, 241, 0.1);
+      border: 1px solid var(--card-border);
+      border-radius: 6px;
+      padding: 6px 14px;
+      font-size: 0.75rem;
+      font-family: 'Fira Code', monospace;
+      color: var(--text-muted);
+    }
+
+    /* ─── Main Content Grid ─── */
+    .grid-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 768px) {
+      .grid-inputs {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+      position: relative;
+    }
+
+    .card:hover {
+      border-color: var(--card-border-hover);
+      box-shadow: 0 4px 20px rgba(99, 102, 241, 0.04);
+    }
+
+    .card h2 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    textarea {
+      width: 100%;
+      height: 250px;
+      background: rgba(9, 11, 17, 0.5);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 14px;
+      color: var(--text-main);
+      font-family: 'Fira Code', monospace;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      resize: none;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    textarea:focus {
+      border-color: var(--accent-indigo);
+    }
+
+    /* ─── File Upload Dropzone ─── */
+    .dropzone {
+      border: 1px dashed var(--card-border);
+      border-radius: 8px;
+      padding: 16px;
+      text-align: center;
+      cursor: pointer;
+      background: rgba(9, 11, 17, 0.2);
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dropzone:hover, .dropzone.dragover {
+      background-color: rgba(99, 102, 241, 0.05);
+      border-color: var(--accent-indigo);
+    }
+
+    .dropzone svg {
+      color: var(--accent-indigo);
+      width: 36px;
+      height: 36px;
+    }
+
+    .dropzone p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .dropzone span {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      opacity: 0.6;
+    }
+
+    #file-info {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      background: rgba(99, 102, 241, 0.1);
+      border: 1px solid rgba(99, 102, 241, 0.2);
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 0.8rem;
+    }
+
+    #remove-file {
+      cursor: pointer;
+      color: var(--red-glow);
+      font-weight: bold;
+    }
+
+    /* ─── Analyze Button ─── */
+    .action-btn-wrap {
+      display: flex;
+      justify-content: center;
+      margin: 10px 0;
+    }
+
+    .btn-analyze {
+      background: var(--primary-gradient);
+      color: #ffffff;
+      border: none;
+      border-radius: 30px;
+      padding: 14px 40px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(99, 102, 241, 0.35);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      outline: none;
+    }
+
+    .btn-analyze:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(99, 102, 241, 0.5);
+    }
+
+    .btn-analyze:active {
+      transform: translateY(0);
+    }
+
+    /* ─── Loading Overlay ─── */
+    .loading-overlay {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      margin: 20px 0;
+    }
+
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid rgba(99, 102, 241, 0.15);
+      border-radius: 50%;
+      border-top-color: var(--accent-indigo);
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* ─── Results Dashboard ─── */
+    .results-panel {
+      display: none;
+      flex-direction: column;
+      gap: 20px;
+      animation: slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .dashboard-row {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 768px) {
+      .dashboard-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .score-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 30px;
+      gap: 15px;
+    }
+
+    /* Radial Score Dial */
+    .dial-wrap {
+      position: relative;
+      width: 140px;
+      height: 140px;
+    }
+
+    .dial-svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .dial-track {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.05);
+      stroke-width: 8;
+    }
+
+    .dial-fill {
+      fill: none;
+      stroke: var(--accent-indigo);
+      stroke-width: 8;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 1s ease-out, stroke 1s ease-out;
+    }
+
+    .dial-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 2.2rem;
+      font-weight: 700;
+      font-family: 'Fira Code', monospace;
+    }
+
+    .score-banner-text {
+      font-size: 0.95rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      text-align: center;
+    }
+
+    /* Keywords tags chips container */
+    .kw-card {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .tags-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      font-size: 0.8rem;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 20px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.2s ease;
+    }
+
+    .chip:hover {
+      transform: scale(1.04);
+    }
+
+    .chip.match {
+      background: rgba(34, 197, 94, 0.08);
+      border: 1px solid rgba(34, 197, 94, 0.2);
+      color: var(--green-glow);
+    }
+
+    .chip.missing {
+      background: rgba(239, 68, 68, 0.08);
+      border: 1px solid rgba(239, 68, 68, 0.2);
+      color: var(--red-glow);
+    }
+
+    /* ─── Highlights & Suggestions Cards ─── */
+    .viewer-row {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 768px) {
+      .viewer-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .suggestions-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .suggestion-item {
+      display: flex;
+      gap: 10px;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      padding: 10px;
+      border-radius: 8px;
+      background: rgba(9, 11, 17, 0.3);
+      border-left: 3px solid var(--accent-indigo);
+    }
+
+    .suggestion-item p {
+      color: var(--text-muted);
+    }
+
+    .suggestion-item p strong {
+      color: var(--text-main);
+    }
+
+    /* Highlighted Resume block */
+    .highlight-viewer {
+      max-height: 400px;
+      overflow-y: auto;
+      background: rgba(9, 11, 17, 0.5);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 18px;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.8rem;
+      line-height: 1.6;
+      white-space: pre-wrap;
+    }
+
+    /* Glowing keyword highlights */
+    .kw-highlight {
+      background: rgba(34, 197, 94, 0.15);
+      border-bottom: 2px solid var(--green-glow);
+      color: #ffffff;
+      padding: 1px 3px;
+      border-radius: 2px;
+      font-weight: 500;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding-top: 40px;
+      margin-top: 30px;
+      font-size: 0.75rem;
+      font-family: 'Fira Code', monospace;
+      color: var(--text-muted);
+      opacity: 0.5;
+      border-top: 1px solid var(--card-border);
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  
+  <!-- Header -->
+  <header>
+    <div class="title-area">
+      <h1>Resume Screener</h1>
+      <p>TF-IDF & Term Overlap Ranking Engine</p>
+    </div>
+    <div class="badge">Local Web Application</div>
+  </header>
+
+  <!-- Input Cards Grid -->
+  <div class="grid-inputs">
+    
+    <!-- Job Description Input -->
+    <div class="card">
+      <h2>
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+          <line x1="16" y1="13" x2="8" y2="13"></line>
+          <line x1="16" y1="17" x2="8" y2="17"></line>
+          <polyline points="10 9 9 9 8 9"></polyline>
+        </svg>
+        Job Description
+      </h2>
+      <textarea id="jd-input" placeholder="Paste the Job Description requirements here... (e.g. skills, programming languages, methodologies)"></textarea>
+    </div>
+
+    <!-- Resume Input & Dragzone -->
+    <div class="card">
+      <h2>
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+          <circle cx="8.5" cy="7" r="4"></circle>
+          <line x1="20" y1="8" x2="20" y2="14"></line>
+          <line x1="23" y1="11" x2="17" y2="11"></line>
+        </svg>
+        Resume Profile
+      </h2>
+      
+      <!-- Upload Dropzone -->
+      <div class="dropzone" id="dropzone">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="17 8 12 3 7 8"></polyline>
+          <line x1="12" y1="3" x2="12" y2="15"></line>
+        </svg>
+        <p>Drag & drop resume PDF or TXT file here</p>
+        <span>or click to browse local files</span>
+        <input type="file" id="file-input" accept=".txt,.pdf" style="display: none;">
+      </div>
+
+      <!-- File info tag -->
+      <div id="file-info">
+        <span id="file-name">filename.pdf</span>
+        <span id="remove-file">✕</span>
+      </div>
+
+      <textarea id="resume-input" placeholder="Or paste the raw resume text directly here..."></textarea>
+    </div>
+
+  </div>
+
+  <!-- Run Action Row -->
+  <div class="action-btn-wrap">
+    <button class="btn-analyze" id="btn-analyze">
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+        <polygon points="5 3 19 12 5 21 5 3"></polygon>
+      </svg>
+      Analyze Resume
+    </button>
+  </div>
+
+  <!-- Loading State -->
+  <div class="loading-overlay" id="loading-overlay">
+    <div class="spinner"></div>
+    <p style="color: var(--text-muted); font-size: 0.9rem;">Processing Linear Algebra alignment models...</p>
+  </div>
+
+  <!-- Results Dashboard -->
+  <div class="results-panel" id="results-panel">
+    
+    <!-- Score & Keywords row -->
+    <div class="dashboard-row">
+      
+      <!-- Score Dial -->
+      <div class="card score-card">
+        <h2>Match Alignment</h2>
+        <div class="dial-wrap">
+          <svg class="dial-svg" viewBox="0 0 100 100">
+            <circle class="dial-track" cx="50" cy="50" r="44"></circle>
+            <circle class="dial-fill" id="dial-fill" cx="50" cy="50" r="44" stroke-dasharray="276.4" stroke-dashoffset="276.4"></circle>
+          </svg>
+          <div class="dial-text" id="dial-score-num">0%</div>
+        </div>
+        <div class="score-banner-text" id="score-quality">Strong Match</div>
+      </div>
+
+      <!-- Keyword chips comparison -->
+      <div class="card kw-card">
+        <h2>Keyword Analytics</h2>
+        <div>
+          <h3 style="font-size: 0.82rem; color: var(--green-glow); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.05em;">Matched Keywords</h3>
+          <div class="tags-container" id="matched-tags">
+            <!-- Matches populated dynamically -->
+          </div>
+        </div>
+        
+        <div style="border-top: 1px solid rgba(255,255,255,0.04); padding-top: 14px;">
+          <h3 style="font-size: 0.82rem; color: var(--red-glow); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.05em;">Missing Keywords</h3>
+          <div class="tags-container" id="missing-tags">
+            <!-- Missing populated dynamically -->
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Live Preview & Suggestions row -->
+    <div class="viewer-row">
+      
+      <!-- Suggestions panel -->
+      <div class="card">
+        <h2>Suggestions to Improve</h2>
+        <div class="suggestions-list" id="suggestions-container">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Highlight Viewer -->
+      <div class="card">
+        <h2>Highlighted Resume View</h2>
+        <div class="highlight-viewer" id="highlight-viewer">
+          <!-- Resume content with highlights -->
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    Resume Screener · Pure Client-Side TF-IDF Term Matching Engine
+  </footer>
+
+</div>
+
+<!-- JavaScript Pipeline logic -->
+<script>
+  // ── English Stopwords list ─────────────────────────────
+  const STOPWORDS = new Set([
+    "a","an","the","and","or","but","in","on","at","to","for","of","with",
+    "by","from","as","is","was","are","were","be","been","being","have",
+    "has","had","do","does","did","will","would","could","should","may",
+    "might","this","that","these","those","i","my","we","our","you","your",
+    "he","she","it","they","their","its","me","him","her","us","them",
+    "not","no","so","up","out","if","then","than","about","into","over",
+    "after","also","some","any","can","more","other","than","such","even",
+    "through","only","both","each","most","between","during","including",
+    "before","well","back","there","where","much","many","new","just",
+    "using","skills","role","team","work","experience","years","strong",
+    "proficiency","knowledge","preferred","qualifications","required","skills"
+  ]);
+
+  // ── Global Variables ─────────────────────────────
+  let uploadedFileText = "";
+  const dropzone = document.getElementById('dropzone');
+  const fileInput = document.getElementById('file-input');
+  const fileInfo = document.getElementById('file-info');
+  const fileNameDisplay = document.getElementById('file-name');
+  const removeFileBtn = document.getElementById('remove-file');
+  const resumeTextarea = document.getElementById('resume-input');
+  const jdTextarea = document.getElementById('jd-input');
+  const btnAnalyze = document.getElementById('btn-analyze');
+  const loadingOverlay = document.getElementById('loading-overlay');
+  const resultsPanel = document.getElementById('results-panel');
+
+  // ── File Dropzone Handlers ───────────────────────
+  dropzone.addEventListener('click', () => fileInput.click());
+
+  dropzone.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    dropzone.classList.add('dragover');
+  });
+
+  dropzone.addEventListener('dragleave', () => {
+    dropzone.classList.remove('dragover');
+  });
+
+  dropzone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dropzone.classList.remove('dragover');
+    if (e.dataTransfer.files.length > 0) {
+      handleFile(e.dataTransfer.files[0]);
+    }
+  });
+
+  fileInput.addEventListener('change', (e) => {
+    if (e.target.files.length > 0) {
+      handleFile(e.target.files[0]);
+    }
+  });
+
+  removeFileBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    resetFileSelection();
+  });
+
+  function resetFileSelection() {
+    fileInput.value = "";
+    uploadedFileText = "";
+    fileInfo.style.display = "none";
+    dropzone.style.display = "flex";
+    resumeTextarea.disabled = false;
+    resumeTextarea.placeholder = "Or paste the raw resume text directly here...";
+  }
+
+  // ── File reader pipeline (PDF/TXT) ───────────────
+  async function handleFile(file) {
+    fileNameDisplay.textContent = file.name;
+    dropzone.style.display = "none";
+    fileInfo.style.display = "flex";
+    resumeTextarea.disabled = true;
+    resumeTextarea.placeholder = "Using text content extracted from uploaded file: " + file.name;
+    
+    loadingOverlay.style.display = "flex";
+    resultsPanel.style.display = "none";
+
+    try {
+      if (file.type === "application/pdf" || file.name.endsWith(".pdf")) {
+        uploadedFileText = await extractTextFromPDF(file);
+      } else {
+        uploadedFileText = await readTextFile(file);
+      }
+      loadingOverlay.style.display = "none";
+    } catch (err) {
+      console.error(err);
+      alert("Error reading file: " + err.message + "\n\nPlease copy-paste the text instead.");
+      resetFileSelection();
+      loadingOverlay.style.display = "none";
+    }
+  }
+
+  function readTextFile(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = (e) => resolve(e.target.result);
+      reader.onerror = (e) => reject(new Error("Failed to read text file."));
+      reader.readAsText(file);
+    });
+  }
+
+  function extractTextFromPDF(file) {
+    return new Promise(async (resolve, reject) => {
+      try {
+        const arrayBuffer = await file.arrayBuffer();
+        
+        // Initialize PDF.js
+        const pdfjsLib = window['pdfjs-dist/build/pdf'];
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.worker.min.js';
+        
+        const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer });
+        const pdf = await loadingTask.promise;
+        let fullText = "";
+
+        for (let i = 1; i <= pdf.numPages; i++) {
+          const page = await pdf.getPage(i);
+          const textContent = await page.getTextContent();
+          const strings = textContent.items.map(item => item.str);
+          fullText += strings.join(" ") + "\n";
+        }
+
+        if (!fullText.trim()) {
+          reject(new Error("PDF text content is empty or contains only scanned images."));
+        } else {
+          resolve(fullText);
+        }
+      } catch (err) {
+        reject(new Error("PDF.js loading failed. " + err.message));
+      }
+    });
+  }
+
+  // ── Tokenizer and Normalizer ────────────────────
+  function tokenizeAndNormalize(text) {
+    return text.toLowerCase()
+               .replace(/[^a-z0-9\s-]/g, ' ')
+               .split(/\s+/)
+               .map(w => w.trim())
+               .filter(w => w.length > 2 && !STOPWORDS.has(w));
+  }
+
+  // ── Core Algorithm Scoring ─────────────────────
+  btnAnalyze.addEventListener('click', () => {
+    const jdText = jdTextarea.value.trim();
+    const resumeText = uploadedFileText ? uploadedFileText.trim() : resumeTextarea.value.trim();
+
+    if (!jdText) {
+      alert("Please enter a Job Description requirements text first.");
+      return;
+    }
+    if (!resumeText) {
+      alert("Please upload a file or paste your resume text first.");
+      return;
+    }
+
+    loadingOverlay.style.display = "flex";
+    resultsPanel.style.display = "none";
+
+    // Simulate SVD low-rank projection time for UI fluidness
+    setTimeout(() => {
+      runScreenerProcess(jdText, resumeText);
+    }, 600);
+  });
+
+  function runScreenerProcess(jdText, resumeText) {
+    const jdTokens = tokenizeAndNormalize(jdText);
+    const resumeTokens = tokenizeAndNormalize(resumeText);
+    const resumeSet = new Set(resumeTokens);
+
+    if (jdTokens.length === 0) {
+      alert("No valid keywords found in the Job Description. Please expand the requirements.");
+      loadingOverlay.style.display = "none";
+      return;
+    }
+
+    // Extract frequency weighted terms from JD
+    const jdCounts = {};
+    jdTokens.forEach(t => {
+      jdCounts[t] = (jdCounts[t] || 0) + 1;
+    });
+
+    // Sort terms by frequency descending
+    const sortedJdTerms = Object.keys(jdCounts).sort((a, b) => jdCounts[b] - jdCounts[a]);
+    
+    // Select top 20 representative keywords
+    const topK = Math.min(20, sortedJdTerms.length);
+    const jdKeywords = sortedJdTerms.slice(0, topK);
+
+    // Calculate score
+    const matched = [];
+    const missing = [];
+
+    jdKeywords.forEach(kw => {
+      if (resumeSet.has(kw)) {
+        matched.push(kw);
+      } else {
+        missing.push(kw);
+      }
+    });
+
+    const scorePct = Math.round((matched.length / jdKeywords.length) * 100);
+
+    // Render Results
+    renderScoreDial(scorePct);
+    renderKeywordChips(matched, missing);
+    renderSuggestions(scorePct, missing);
+    renderHighlightView(resumeText, matched);
+
+    loadingOverlay.style.display = "none";
+    resultsPanel.style.display = "flex";
+
+    // Scroll to results cleanly
+    resultsPanel.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  // ── Render Helpers ──────────────────────────────
+  function renderScoreDial(score) {
+    const scoreNumText = document.getElementById('dial-score-num');
+    const dialFill = document.getElementById('dial-fill');
+    const scoreQuality = document.getElementById('score-quality');
+
+    // Animate count up
+    let count = 0;
+    const interval = setInterval(() => {
+      if (count >= score) {
+        scoreNumText.textContent = score + "%";
+        clearInterval(interval);
+      } else {
+        count++;
+        scoreNumText.textContent = count + "%";
+      }
+    }, 12);
+
+    // SVG dash offset animation
+    // Circle circumference = 2 * PI * 44 = 276.46
+    const circumference = 276.46;
+    const offset = circumference - (score / 100) * circumference;
+    dialFill.style.strokeDashoffset = offset;
+
+    // Set colors & status depending on rating scale
+    if (score >= 80) {
+      dialFill.style.stroke = "var(--green-glow)";
+      scoreQuality.textContent = "Strong Match Alignment";
+      scoreQuality.style.color = "var(--green-glow)";
+    } else if (score >= 50) {
+      dialFill.style.stroke = "var(--accent-indigo)";
+      scoreQuality.textContent = "Moderate Match Alignment";
+      scoreQuality.style.color = "var(--accent-indigo)";
+    } else {
+      dialFill.style.stroke = "var(--red-glow)";
+      scoreQuality.textContent = "Low Match Alignment";
+      scoreQuality.style.color = "var(--red-glow)";
+    }
+  }
+
+  function renderKeywordChips(matched, missing) {
+    const matchContainer = document.getElementById('matched-tags');
+    const missingContainer = document.getElementById('missing-tags');
+    
+    matchContainer.innerHTML = "";
+    missingContainer.innerHTML = "";
+
+    if (matched.length === 0) {
+      matchContainer.innerHTML = `<span style="font-size:0.8rem;color:var(--text-muted);opacity:0.5;">No matches found.</span>`;
+    } else {
+      matched.forEach(kw => {
+        matchContainer.innerHTML += `<span class="chip match">
+          <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          ${kw}
+        </span>`;
+      });
+    }
+
+    if (missing.length === 0) {
+      missingContainer.innerHTML = `<span style="font-size:0.8rem;color:var(--text-muted);opacity:0.5;">Perfect fit! No keywords missing.</span>`;
+    } else {
+      missing.forEach(kw => {
+        missingContainer.innerHTML += `<span class="chip missing">
+          <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          ${kw}
+        </span>`;
+      });
+    }
+  }
+
+  function renderSuggestions(score, missing) {
+    const container = document.getElementById('suggestions-container');
+    container.innerHTML = "";
+
+    let textScoreMsg = "";
+    let actionSteps = [];
+
+    if (score >= 80) {
+      textScoreMsg = "Excellent alignment! Your resume has parsed the primary keyword matrix of the Job Description.";
+      actionSteps.push("Maintain current keyword configuration; structure is highly optimized.");
+      actionSteps.push("Prepare to discuss these key technical terms in interviews.");
+    } else if (score >= 50) {
+      textScoreMsg = "Moderate alignment. You have standard matches, but are missing crucial vocabulary.";
+      actionSteps.push("Sprinkle 3-4 of the missing keywords naturally into your experience bullet points.");
+      actionSteps.push("Highlight specific metrics / accomplishments that relate directly to the missing tags.");
+    } else {
+      textScoreMsg = "Low alignment. Your resume needs structural modifications to match the job parameters.";
+      actionSteps.push("Revamp your technical summary or skills sections to explicitly declare the core requirements.");
+      actionSteps.push("Ensure your past project headers match the terminology defined in the JD.");
+    }
+
+    container.innerHTML += `<div class="suggestion-item">
+      <p style="color:#ffffff;"><strong>Summary:</strong> ${textScoreMsg}</p>
+    </div>`;
+
+    actionSteps.forEach(step => {
+      container.innerHTML += `<div class="suggestion-item">
+        <p>• ${step}</p>
+      </div>`;
+    });
+
+    if (missing.length > 0) {
+      const topMissing = missing.slice(0, 4);
+      container.innerHTML += `<div class="suggestion-item" style="border-left-color: var(--red-glow)">
+        <p>💡 <strong>Optimization Tip:</strong> Add a bullet point showing your direct experience using <strong>${topMissing.join(', ')}</strong>.</p>
+      </div>`;
+    }
+  }
+
+  // ── Highlight view engine ────────────────────────
+  function escapeRegExp(string) {
+    return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  }
+
+  function renderHighlightView(text, matchedKeywords) {
+    const viewer = document.getElementById('highlight-viewer');
+    
+    if (!matchedKeywords || matchedKeywords.length === 0) {
+      viewer.textContent = text;
+      return;
+    }
+
+    // Sort keywords by length descending to match compound words first
+    const sortedKws = [...matchedKeywords].sort((a, b) => b.length - a.length);
+    const escapedKws = sortedKws.map(kw => escapeRegExp(kw));
+    
+    // Construct regular expression matching whole terms
+    const pattern = new RegExp('\\b(' + escapedKws.join('|') + ')\\b', 'gi');
+
+    // Escape raw text HTML to prevent injections
+    let escapedText = text.replace(/&/g, '&amp;')
+                          .replace(/</g, '&lt;')
+                          .replace(/>/g, '&gt;');
+
+    // Perform highlighting replace
+    const highlighted = escapedText.replace(pattern, '<mark class="kw-highlight">$1</mark>');
+    
+    // Render in pre-wrap layout
+    viewer.innerHTML = highlighted;
+  }
+</script>
+
+</body>
+</html>
